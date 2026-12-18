@@ -1,0 +1,8 @@
+fun main() {
+    let xs = [10, 20, 30]
+    let sum = 0
+    for x in xs {
+        set sum = sum + x
+    }
+    print(sum)
+}

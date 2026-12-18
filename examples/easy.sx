@@ -1,0 +1,10 @@
+fun main() {
+    print("sum", 1 + 2)
+    let xs = [1, 2, 3]
+    push(xs, 4)
+    print("len", len(xs))
+    print("pop", pop(xs))
+    print("len2", len(xs))
+    print("xs[0]", xs[0])
+    print("hello len", len("hello"))
+}

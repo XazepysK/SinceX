@@ -1,0 +1,30 @@
+# raw source (keep local, not in repo)
+/sincex.c
+/sincex_corrupt.c
+/sincex.txt
+/_addstmt.js
+
+# build artifacts
+/sx
+/sx.exe
+*.obj
+*.ll
+*.pdb
+
+# local junk
+/examples/*.ll
+/examples/*.exe
+/math.ll
+/math.exe
+/math.sx
+
+# release assets (uploaded to GitHub Release, not committed to main)
+/dist/
+
+# editor extension source (keep local; only built vsix at root)
+/vscode-sinsex/
+
+# release-only (uploaded to GitHub Release, not committed to main)
+/dist/
+/binaries/
+/vscode-sinsex/

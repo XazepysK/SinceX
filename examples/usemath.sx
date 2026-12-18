@@ -1,0 +1,6 @@
+use "math.sx"
+
+fun main() {
+    Println("add(2,3) =", add(2, 3))
+    Println("twice(21) =", twice(21))
+}

@@ -1,0 +1,6 @@
+#exclude(dcode)
+
+fun main() {
+    let used_var = 5
+    Println(used_var)
+}

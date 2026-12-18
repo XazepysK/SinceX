@@ -1,0 +1,5 @@
+﻿fun main() {
+    mut x = 1
+    Println(y)
+}
+

@@ -1,0 +1,3 @@
+pub fun twice(x: Int) -> Int { ret x * 2 }
+pub fun add(a: Int, b: Int) -> Int { ret a + b }
+fun hidden(x: Int) -> Int { ret x }

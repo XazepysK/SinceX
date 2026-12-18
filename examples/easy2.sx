@@ -1,0 +1,22 @@
+fn fizz(n: Int) {
+    if n % 15 == 0 {
+        print("fizzbuzz")
+    } elif n % 3 == 0 {
+        print("fizz")
+    } elif n % 5 == 0 {
+        print("buzz")
+    } else {
+        print(n)
+    }
+}
+
+fn main() {
+    for i in 1..6 {
+        fizz(i)
+    }
+    let a = [1,2]
+    append(a, 3)
+    print("a", a[2])
+    assert(len(a) == 3, "len ok")
+    print("ok")
+}

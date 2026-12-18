@@ -1,0 +1,14 @@
+fun main() {
+    let a = [10, 20, 30]
+    print(a[0])
+    set a[1] = 99
+    print(a[1])
+    push(a, 40)
+    print(len(a))
+    print(a[3])
+    let sum = 0
+    for i in 0..len(a) {
+        set sum = sum + a[i]
+    }
+    print(sum)
+}

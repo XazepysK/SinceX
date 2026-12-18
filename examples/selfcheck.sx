@@ -1,0 +1,18 @@
+use "math.sx"
+
+fun main() {
+    print(twice(21))
+    let i = 0
+    let acc = 0
+    while i < 10 {
+        set i = i + 1
+        if i == 5 {
+            continue
+        }
+        if i == 9 {
+            break
+        }
+        set acc = acc + i
+    }
+    print(acc)
+}

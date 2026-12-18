@@ -1,0 +1,5 @@
+﻿fun main() {
+    ret 1
+    Println(2)
+}
+

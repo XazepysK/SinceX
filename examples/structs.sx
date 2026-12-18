@@ -1,0 +1,14 @@
+struct Point {
+    x: Int,
+    y: Int
+}
+
+fun manhattan(p: Point) -> Int {
+    return p.x + p.y
+}
+
+fun main() {
+    let p = Point { x: 3, y: 4 }
+    print("point sum:")
+    print(manhattan(p))
+}

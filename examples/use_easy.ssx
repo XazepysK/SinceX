@@ -1,0 +1,14 @@
+# easy syntax + import/export
+use {twice, add} "modmath.ssx"
+
+fun main() {
+    mut x := twice(21)
+    Println("x =", x)
+    Println("add =", add(2, 3))
+    mut i = 0
+    while i < 3 {
+        Println("i", i)
+        set i = i + 1
+    }
+    Printf("fmt %d %s\n", x, "ok")
+}

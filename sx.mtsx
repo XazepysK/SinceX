@@ -1,0 +1,76 @@
+{
+name: ["SinceX", ".sx", ".ssx"]
+hide: false
+ignoreCase: false
+styles: [
+"keyword", #0033B3, #CC7832, @B
+"keyword2", #800000, #AE8ABE, @B
+"builtin", #0033B3, #6897BB, @B
+"stdlib", #871094, #9876AA
+"funcName", #7050E0, #6080B0, @B
+"structName", #7050E0, #6080B0, @B
+"datatype", #808000, #56B6C2, @B
+"directive", #800080, #C678DD, @B
+"bool", #1750EB, #6897BB, @B
+]
+comment: {startsWith: "//"}
+bracketPairs: ["{}", "[]", "()"]
+defines: [
+"kw": keywordsToRegex(
+"fun fn let set mut if else elif while for loop in return ret true false struct and or not break continue use import from as pub export say log"
+)
+"builtinFn": keywordsToRegex(
+"print Println Printf len push append pop str type input assert panic"
+)
+"dt": keywordsToRegex(
+"Int Float Bool String Void Array Struct"
+)
+]
+contains: [
+{match: /(?m)^[ \t]*#.*$/, 0: "directive"}
+{match: /\/\//, 0: "comment"}
+{builtin: #DOUBLE_QUOTED_STRING#}
+{
+start: {match: /"/}
+end: {match: /"/}
+style: "string"
+contains: [
+{match: /\\./, 0: "strEscape"}
+]
+}
+{
+match: /\b(let|mut)\s+([A-Za-z_][A-Za-z0-9_]*)\s*:\s*([A-Za-z_][A-Za-z0-9_]*)/
+1: "keyword"
+2: "variable"
+3: "datatype"
+}
+{
+match: /\b(let|mut)\s+([A-Za-z_][A-Za-z0-9_]*)\s*:=\s*/
+1: "keyword"
+2: "variable"
+}
+{
+match: /\b(fun|fn)\s+([A-Za-z_][A-Za-z0-9_]*)/
+1: "keyword"
+2: "funcName"
+}
+{
+match: /\bstruct\s+([A-Za-z_][A-Za-z0-9_]*)/
+1: "structName"
+}
+{
+match: /\b(fs|os|env|io|path|time|process|net|http|db|sql)::([A-Za-z_][A-Za-z0-9_]*)/
+1: "stdlib"
+2: "builtin"
+}
+{match: include("kw"), 0: "keyword"}
+{match: include("dt"), 0: "datatype"}
+{match: include("builtinFn"), 0: "builtin"}
+{match: /\b(true|false)\b/, 0: "bool"}
+{
+number: "10|16|F|E|_|'"
+style: "number"
+}
+{match: /==|!=|<=|>=|[+\-*\/%=<>]/, 0: "operator"}
+]
+}
