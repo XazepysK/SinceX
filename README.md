@@ -532,6 +532,11 @@ time::nowMs()
 HTTP / network:
 ```text
 http::get(url)
+http::post(url, body [, contentType])
+http::put(url, body [, contentType])
+http::delete(url [, body [, contentType]])
+http::request(method, url [, body [, contentType]])
+
 http::createHttp(port) / http::createHttp(host, port)
 http::listen(port)
 http::accept(serverFd)
@@ -560,6 +565,7 @@ Note: native `sx build` supports a core subset of stdlib calls; unsupported stdl
 
 ```text
 sx run <file.sx>                 Run source
+sx dev <file.sx>                 Dev mode: rerun on file change
 sx build <file.sx> [-o out]      Build native executable
 sx ir <file.sx>                  Emit LLVM IR
 sx check <file.sx>               Parse/import/strict checks
