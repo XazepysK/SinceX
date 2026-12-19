@@ -18,13 +18,11 @@
 /math.exe
 /math.sx
 
-# release assets (uploaded to GitHub Release, not committed to main)
-/dist/
-
-# editor extension source (keep local; only built vsix at root)
-/vscode-sinsex/
-
 # release-only (uploaded to GitHub Release, not committed to main)
 /dist/
 /binaries/
 /vscode-sinsex/
+
+# package manager
+/modules/
+/sx_modules/

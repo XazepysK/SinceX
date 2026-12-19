@@ -1,92 +1,233 @@
 # SinceX
 
-Small language. Binary releases.
+SinceX is a small programming language with a C implementation and native builds.  
+This repository distributes **binary releases** (no source/manual build flow in main).
+
+## Contents
+
+- [Installation](#installation)
+- [Setup](#setup)
+- [Quick Start](#quick-start)
+- [Tutorial](#tutorial)
+- [Examples](#examples)
+- [Syntax](#syntax)
+- [Standard Library](#standard-library)
+- [CLI](#cli)
+- [Package Manager](#package-manager)
+- [Project Layout](#project-layout)
+- [Troubleshooting](#troubleshooting)
+- [Releases](#releases)
 
 ## Installation
 
-Windows (PowerShell):
+### Windows (PowerShell)
+
 ```powershell
 irm https://raw.githubusercontent.com/XazepysK/SinceX/main/install.ps1 | iex
 ```
 
-Linux / Termux / Android (sh):
+### Linux / Termux / Android (sh)
+
 ```sh
 curl -fsSL https://raw.githubusercontent.com/XazepysK/SinceX/main/install.sh | sh
 ```
 
-Installer:
-- detects OS + arch
-- downloads matching raw binary from GitHub Release tag `bin`
-- asks permission before install
-- installs to PATH (`~/.local/bin`, Termux `$PREFIX/bin`, Windows `%USERPROFILE%\.sincex\bin`)
-- asks to run `sx setup` for dependency install/check (permission-gated)
+### What the installer does
 
-Manual setup:
+- Detects OS + architecture.
+- Downloads the matching raw binary from GitHub Release tag `bin`.
+- Asks permission before install.
+- Installs to PATH:
+  - Windows: `%USERPROFILE%\.sincex\bin\sx.exe`
+  - Linux/Android: `~/.local/bin/sx`
+  - Termux: `$PREFIX/bin/sx`
+- Asks to run `sx setup` for dependency install/check (permission-gated).
+
+No zip/tar dependency.
+
+### Manual install
+
+Download the matching binary from Releases (`bin`) and place it on PATH.
+
+Windows:
+```powershell
+mkdir "$env:USERPROFILE\.sincex\bin" -Force
+# copy sx.exe there, then add to user PATH
+```
+
+Linux / Termux / Android:
+```sh
+mkdir -p ~/.local/bin
+cp sx ~/.local/bin/sx
+chmod +x ~/.local/bin/sx
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+## Setup
+
 ```sh
 sx setup
 sx setup --yes   # non-interactive
 ```
 
-## Tutorial
+`setup`:
+- copies/installs `sx` into your user PATH location
+- checks for compiler toolchain (`clang`/`gcc`)
+- can install missing toolchain dependencies after confirmation
 
-1. Install (command above).
-2. Create `hello.sx`:
+Toolchain needed for `sx build` (native output). `sx run/check/ir` do not need a C compiler.
+
+## Quick Start
+
+Create `hello.sx`:
+
 ```sx
 fun main() {
     Println("hello from sincex")
 }
 ```
-3. Run:
+
+Run:
+
 ```sh
 sx run hello.sx
 ```
-4. Build native executable (needs compiler toolchain; `sx setup` can install/check it):
-```sh
-sx build hello.sx -o hello
-./hello
-```
-5. Check without running:
+
+Check:
+
 ```sh
 sx check hello.sx
 ```
 
-## Examples
+Build native executable:
 
-Hello:
-```sx
-fun main() {
-    Println("hello from sincex")
-}
+```sh
+sx build hello.sx -o hello
+./hello
 ```
 
-Variables / control flow:
+On Windows:
+
+```powershell
+sx build hello.sx -o hello.exe
+.\hello.exe
+```
+
+Emit LLVM IR:
+
+```sh
+sx ir hello.sx
+```
+
+One-liner:
+
+```sh
+sx run -e 'Println("hi")'
+```
+
+Read source from stdin:
+
+```sh
+cat hello.sx | sx run --stdin
+```
+
+## Tutorial
+
+### 1. Variables
+
 ```sx
 fun main() {
     let x = 5
     mut y := 10
+    set y = y + 1
     set y += 1
-
-    if y > x { Println("big") } else { Println("small") }
-
-    for i in 0..3 { Println(i) }      # 0,1,2
-    for i in 0..=3 { Println(i) }     # 0,1,2,3
+    Println(x, y)
 }
 ```
 
-Functions / arrays:
+- `let` binds a name.
+- `mut` / `:=` declares mutable-style binding.
+- `set` reassigns. Compound assignment: `+= -= *= /= %=`.
+
+### 2. Types and literals
+
+```sx
+fun main() {
+    let i = 42          # Int
+    let b = 0b1010      # Int (binary)
+    let o = 0o77        # Int (octal)
+    let h = 0xFF        # Int (hex)
+    let n = 1_000_000   # Int separator
+    let f = 3.14        # Float
+    let ok = true       # Bool
+    let s = "hello"     # String
+    let xs = [1, 2, 3]  # Array
+    Println(i, b, o, h, n, f, ok, s, len(xs))
+}
+```
+
+### 3. Control flow
+
+```sx
+fun main() {
+    let n = 3
+
+    if n > 2 {
+        Println("big")
+    } elif n == 2 {
+        Println("two")
+    } else {
+        Println("small")
+    }
+
+    mut i = 0
+    while i < 3 {
+        Println(i)
+        set i = i + 1
+    }
+
+    for j in 0..3 { Println(j) }    # 0,1,2
+    for j in 0..=3 { Println(j) }   # 0,1,2,3
+
+    let xs = [10, 20]
+    for v in xs { Println(v) }
+
+    loop {
+        Println("once")
+        break
+    }
+}
+```
+
+`break` / `continue` work in loops.
+
+### 4. Functions
+
 ```sx
 fun add(a: Int, b: Int) -> Int {
     ret a + b
 }
 
+pub fun twice(x: Int) -> Int {
+    return add(x, x)
+}
+
+fn shout(msg) {           # fn alias, untyped param defaults Int
+    Println(msg)
+}
+
 fun main() {
-    let xs = [1, 2, 3]
     Println(add(2, 3))
-    Println(len(xs))
+    Println(twice(21))
 }
 ```
 
-Struct:
+- `fun` / `fn` define functions.
+- `ret` / `return` return values.
+- `pub` / `export` marks exported symbol.
+
+### 5. Structs and arrays
+
 ```sx
 struct Point { x: Int, y: Int }
 
@@ -97,40 +238,202 @@ fun manhattan(p: Point) -> Int {
 fun main() {
     let p = Point { x: 3, y: 4 }
     Println(manhattan(p))
+
+    mut xs = [1, 2]
+    push(xs, 3)
+    Println(xs[0])
+    Println(len(xs))
+    Println(pop(xs))
+    set xs[0] = 9
+    Println(xs)
 }
 ```
 
-Import / module:
+### 6. Imports / modules
+
+`math.sx`:
 ```sx
-# math.sx
-pub fun add(a: Int, b: Int) -> Int { ret a + b }
-pub fun twice(x: Int) -> Int { ret add(x, x) }
+fun helper(x: Int) -> Int { ret x + 1 }      # private helper
+pub fun run(x: Int) -> Int { ret helper(x) } # exported
 ```
+
+`main.sx`:
 ```sx
-# main.sx
-import {add, twice} from "math.sx"
-# also: use "math.sx"
-# also: import * from "math.sx"
-# also: import {add as plus} from "math.sx"
+from "math.sx" use {run}
 
 fun main() {
-    Println(add(2, 3))
-    Println(twice(21))
+    Println(run(1))
 }
 ```
 
-Stdlib (namespaced):
+Supported forms:
+```sx
+use "math.sx"
+use {add, twice} from "math.sx"
+from "math.sx" use add, twice
+import "math.sx"
+import * from "math.sx"
+import {add as plus} from "math.sx"
+```
+
+Import rule:
+- Named import selects exported symbols.
+- Private (non-`pub`) helpers in the same imported module are included automatically so exported functions can call them.
+
+### 7. Package manager
+
+Manifest (`sx.json`):
+```json
+{
+  "name": "my-lib",
+  "version": "0.1.0",
+  "main": "src/lib.sx",
+  "requires": {
+    "mathlib": "https://example.com/mathlib/sx.json"
+  }
+}
+```
+
+Dependencies (`requires.json`):
+```json
+{
+  "mathlib": "https://example.com/mathlib/sx.json",
+  "localdep": "../localdep/sx.json",
+  "onefile": "https://example.com/util.sx"
+}
+```
+
+Commands:
+```sh
+sx pkg init
+sx pkg install
+```
+
+Defaults (changeable):
+```sh
+sx build app.sx --target-dir target
+sx pkg install --modules-dir modules
+```
+
+Use installed package:
+```sx
+import * from "mathlib"
+# or: from "mathlib" use {add}
+```
+
+## Examples
+
+### Hello
+
+```sx
+fun main() {
+    Println("hello from sincex")
+}
+```
+
+### FizzBuzz-style loop
+
+```sx
+fun main() {
+    for i in 1..=15 {
+        if i % 3 == 0 {
+            Println("fizz")
+        } elif i % 5 == 0 {
+            Println("buzz")
+        } else {
+            Println(i)
+        }
+    }
+}
+```
+
+### Input + calculate
+
+```sx
+fun main() {
+    let name = input("name: ")
+    Println("hello", name)
+}
+```
+
+### File I/O
+
 ```sx
 fun main() {
     fs::write("note.txt", "hi")
     Println(fs::exists("note.txt"))
     Println(fs::readToString("note.txt"))
-    Println(path::join("a", "b.txt"))
-    Println(os::cwd())
-    Println(time::nowMs())
     fs::remove("note.txt")
 }
 ```
+
+### Path / env / process
+
+```sx
+fun main() {
+    Println(os::cwd())
+    Println(os::getEnv("HOME"))
+    Println(path::join("a", "b.txt"))
+    Println(path::baseName("/tmp/a.txt"))
+    Println(process::run("echo hello"))
+}
+```
+
+### HTTP server
+
+```sx
+fun main() {
+    let srv = http::createHttp(8080)
+    Println("listening on 8080")
+
+    let client = http::accept(srv)
+    let req = http::recv(client, 4096)
+    Println(req)
+
+    http::respond(client, "hello from sincex")
+    http::close(client)
+    http::close(srv)
+}
+```
+
+Custom response:
+
+```sx
+http::respond(client, "200 OK", "text/plain; charset=utf-8", "hello")
+```
+
+### HTTP GET
+
+```sx
+fun main() {
+    let body = http::get("https://example.com")
+    Println(len(body))
+}
+```
+
+### TCP client
+
+```sx
+fun main() {
+    let fd = net::tcpConnect("127.0.0.1", 8080)
+    net::tcpSend(fd, "ping")
+    let reply = net::tcpRecv(fd, 1024)
+    Println(reply)
+    net::tcpClose(fd)
+}
+```
+
+### SQLite (CLI-backed)
+
+```sx
+fun main() {
+    db::sqliteExec("app.db", "create table if not exists t(id int);")
+    db::sqliteExec("app.db", "insert into t values(1);")
+    Println(db::sqliteQuery("app.db", "select * from t;"))
+}
+```
+
+Requires `sqlite3` CLI available on system.
 
 ## Syntax
 
@@ -141,7 +444,8 @@ Entry
 Comments / directives
   # comment
   // comment
-  #deny(unused)  #allow(unused)  #warn(off)  #warn(error)
+  #exclude(dcode) | #deny(unused) | #allow(unused)
+  #warn(off) | #warn(on) | #warn(error)
 
 Declarations
   let name = expr
@@ -149,15 +453,15 @@ Declarations
   set name = expr
   set name += expr        # also -= *= /= %=
   fun name(a: Int) -> Int { ret expr }
-  fn name(a, b) { ... }   # fn alias; untyped param defaults Int
-  pub fun ...             # export
-  struct Name { x: Int, y: Int }
+  fn name(a, b) { ... }
+  pub fun name(...) { ... }
+  struct Name { field: Type, ... }
 
-Types / literals
+Literals / types
   Int      1  0b1010  0o77  0xFF  1_000
   Float    3.14
   Bool     true false
-  String   "hi"
+  String   "hello"
   Array    [1, 2, 3]
 
 Control flow
@@ -167,7 +471,8 @@ Control flow
   for i in 0..n { }       # exclusive
   for i in 0..=n { }      # inclusive
   for v in xs { }         # array
-  break / continue
+  break
+  continue
   return expr / ret expr
 
 Imports
@@ -179,45 +484,192 @@ Imports
   import {a as alias} from "file.sx"
 
 Operators
-  + - * / %  == != < > <= >=
+  + - * / %
+  == != < > <= >=
   and or not
-  = := += -= *= /= %=  ->  .. ..=  :: .
-
-Builtins
-  Println Print Printf len push pop append panic assert str type input
-
-Stdlib (interpreter; some native codegen)
-  fs::readToString fs::write fs::exists fs::remove fs::mkdir fs::createDirAll fs::readDir
-  io::readToString io::write
-  os::getEnv os::cwd os::run os::capture
-  env::var env::cwd
-  path::join path::baseName path::dirName path::ext
-  time::nowMs
-  process::run process::captureOutput
-  http::get net::httpGet
-  net::tcpConnect net::tcpSend net::tcpRecv net::tcpClose
-  db::sqliteExec db::sqliteQuery sql::exec sql::query
+  = := += -= *= /= %=
+  -> .. ..= :: .
 ```
+
+## Standard Library
+
+Core builtins:
+```text
+Println Print Printf len push pop append panic assert str type input
+```
+
+Filesystem / IO:
+```text
+fs::readToString(path)
+fs::write(path, text)
+fs::exists(path)
+fs::remove(path)
+fs::mkdir(path)
+fs::createDirAll(path)
+fs::readDir(path)
+
+io::readToString(path)
+io::write(path, text)
+```
+
+OS / env / process:
+```text
+os::getEnv(key) / env::var(key)
+os::cwd() / env::cwd()
+os::run(cmd) / process::run(cmd)
+os::capture(cmd) / process::captureOutput(cmd)
+```
+
+Path / time:
+```text
+path::join(a, b)
+path::baseName(path)
+path::dirName(path)
+path::ext(path)
+time::nowMs()
+```
+
+HTTP / network:
+```text
+http::get(url)
+http::createHttp(port) / http::createHttp(host, port)
+http::listen(port)
+http::accept(serverFd)
+http::recv(fd, maxBytes)
+http::send(fd, data)
+http::respond(fd, body)
+http::respond(fd, status, contentType, body)
+http::close(fd)
+
+net::httpGet(url)
+net::tcpConnect(host, port)
+net::tcpSend(fd, data)
+net::tcpRecv(fd, maxBytes)
+net::tcpClose(fd)
+```
+
+SQL (CLI-backed):
+```text
+db::sqliteExec(dbPath, sql) / sql::exec(dbPath, sql)
+db::sqliteQuery(dbPath, sql) / sql::query(dbPath, sql)
+```
+
+Note: native `sx build` supports a core subset of stdlib calls; unsupported stdlib calls report a clear interpreter-only diagnostic (run with `sx run`).
 
 ## CLI
 
 ```text
-sx run <file.sx>              run
-sx build <file.sx> [-o out]   build native executable
-sx ir <file.sx>               emit LLVM IR
-sx check <file.sx>            parse/import/strict checks
-sx check-json <file.sx>       machine-readable check
-sx setup [--yes]              install sx to PATH + check/install compiler deps
-sx repl                       REPL
+sx run <file.sx>                 Run source
+sx build <file.sx> [-o out]      Build native executable
+sx ir <file.sx>                  Emit LLVM IR
+sx check <file.sx>               Parse/import/strict checks
+sx check-json <file.sx>          Machine-readable check
+sx setup [--yes]                 Install sx to PATH + check/install compiler deps
+sx pkg init [dir]                Create sx.json + requires.json
+sx pkg install [dir]             Install requires into modules/
+sx repl                          Interactive REPL
 
--e, --eval <code>             run one-liner
---stdin                       read source from stdin
--o, --out <path>              output path
--O0..-O3                      optimization
---strict / -Wunused           unused vars = error
--q / --quiet / --warn=off     hide warnings
--Werror / --warn=error        warnings as errors
---color=auto|always|never     color control
---time                        print elapsed time
---debug / --trace             trace
+-e, --eval <code>                Run one-liner
+--stdin                          Read source from stdin
+-o, --out <path>                 Output path
+--target-dir <path>              Build output dir (default: target)
+--modules-dir <path>             Package/import dir (default: modules)
+-O0..-O3 / --opt=N               Optimization level
+--strict / -Wunused              Unused vars = error
+-Wno-unused                      Allow unused vars
+-q, --quiet / --warn=off         Hide warnings
+-Werror / --warn=error           Warnings as errors
+--warn=all                       Show warnings
+--color=auto|always|never        Color control
+--no-logo                        Hide logo
+--no-ll / --keep-ll              Delete/keep generated .ll
+--time                           Print elapsed time
+-y, --yes                        Auto-confirm dependency installs
+--debug / --trace                Statement trace
+-v, --version / -h, --help
 ```
+
+### CLI cookbook
+
+```sh
+# run
+sx run hello.sx
+
+# eval
+sx run -e 'Println(2 + 2)'
+
+# stdin
+cat hello.sx | sx run --stdin
+
+# check
+sx check hello.sx
+sx check-json hello.sx
+
+# build (default output: target/<name>)
+sx build hello.sx
+sx build hello.sx --target-dir out
+sx build hello.sx -o hello
+
+# build optimization
+sx build hello.sx -O2
+
+# warnings/strict
+sx run hello.sx --strict
+sx run hello.sx --warn=error
+sx run hello.sx --quiet
+
+# modules dir for pkg/import
+sx pkg install --modules-dir modules
+sx run main.sx --modules-dir modules
+```
+
+## Package Manager
+
+Files:
+- `sx.json` — package manifest (`name`, `version`, `main`, optional `requires`)
+- `requires.json` — dependency map
+
+Dependency value can be:
+- local `.sx` path
+- local `sx.json` path
+- remote `.sx` URL
+- remote manifest URL (`sx.json`)
+
+Behavior:
+- `sx pkg install` creates `modules/` (or `--modules-dir`).
+- URL deps ask permission before network fetch.
+- If fetch tool missing, installer prompts to install `curl/wget` (OS package manager) where supported.
+- Import resolver checks local path, then modules dir (upward), then package manifest `main`.
+
+## Project Layout
+
+```text
+.
+├─ hello.sx
+├─ sx.json            # optional package manifest
+├─ requires.json      # optional deps
+├─ modules/           # installed deps (default)
+└─ target/            # build output (default)
+```
+
+## Troubleshooting
+
+- `sx build` fails with no `main()`: add `fun main() { ... }` (use `sx check` for modules).
+- Native build says stdlib call is interpreter-only: run with `sx run`.
+- `sx setup` can’t find/install compiler: install `clang`/`gcc` manually, rerun `sx setup`.
+- Package URL install fails: check network/tool (`curl`/`wget`/PowerShell), rerun `sx pkg install`.
+- `permission denied` on Linux/Termux: `chmod +x sx` or reinstall via installer.
+- SQLite calls fail: install `sqlite3` CLI.
+
+## Releases
+
+- GitHub Release tag: `bin`
+- Assets: raw binaries `sincex-<os>-<arch>[.exe]` and VSIX package
+- Main repo contains installers/docs/examples (`install.ps1`, `install.sh`, README, examples)
+
+## Notes
+
+- `sx build` needs a `main()` entrypoint. Use `sx check` for modules.
+- `http::get` and package URL fetch use platform network tools (PowerShell/curl/wget depending on OS).
+- Package URL fetch asks permission before network download and can prompt to install missing `curl`/`wget`.
+- Stdlib names use camelCase (`readToString`, `nowMs`, `baseName`); snake_case aliases are accepted for compatibility.
