@@ -384,16 +384,34 @@ fun main() {
 ```sx
 fun main() {
     let srv = http::createHttp(8080)
-    Println("listening on 8080")
+    Println("http://localhost:8080")
 
-    let client = http::accept(srv)
-    let req = http::recv(client, 4096)
-    Println(req)
+    loop {
+        let c = http::accept(srv)
+        if c < 0 { continue }
 
-    http::respond(client, "hello from sincex")
-    http::close(client)
-    http::close(srv)
+        let req = http::recv(c, 8192)
+        Println(req)
+
+        let page = `<h1>Hello "SinceX"</h1><p>it's alive</p>`
+        http::respond(c, page)   # auto HTML page
+        http::close(c)
+    }
 }
+```
+
+Custom response:
+
+```sx
+http::respond(c, "200 OK", "text/plain; charset=utf-8", "ok")
+```
+
+Full HTML page helper:
+
+```sx
+let body = "<main><h1>Home</h1></main>"
+let page = html::page(body, "Home")
+http::respond(c, "200 OK", "text/html; charset=utf-8", page)
 ```
 
 Custom response:
