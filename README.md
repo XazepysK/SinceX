@@ -379,7 +379,7 @@ fun main() {
 }
 ```
 
-### HTTP server
+### HTTP server (JSX-native)
 
 ```sx
 fun main() {
@@ -391,13 +391,20 @@ fun main() {
         if c < 0 { continue }
 
         let req = http::recv(c, 8192)
-        Println(req)
-
-        let page = `<h1>Hello "SinceX"</h1><p>it's alive</p>`
-        http::respond(c, page)   # auto HTML page
+        let name = "SinceX"
+        let page = <main class="app">
+            <h1>Hello {name}</h1>
+            <p>It works.</p>
+        </main>
+        http::respond(c, html::page(page, "SinceX"))
         http::close(c)
     }
 }
+```
+
+Dev mode (restart on save):
+```sh
+sx dev site.sx
 ```
 
 Custom response:
